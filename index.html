@@ -118,6 +118,14 @@ body{
 }
 .stat span{font-size:10.5px;color:var(--sub);letter-spacing:.08em;}
 
+/* 保存の案内(統計の下の1行) */
+.save-hint{max-width:720px;margin:18px auto 0;padding:0 8px;font-size:12px;line-height:1.8;color:var(--sub);}
+.save-hint button{
+  margin-left:4px;padding:2px 10px;font-size:11.5px;font-weight:700;color:#dff0ff;cursor:pointer;
+  background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.45);border-radius:999px;
+}
+#save-url{display:block;color:var(--cyan);font-family:monospace;word-break:break-all;}
+
 /* 波の区切り */
 .waves{position:relative;height:74px;margin-top:8px;overflow:hidden;}
 .waves svg{position:absolute;left:0;bottom:0;width:200%;height:100%;}
@@ -314,6 +322,11 @@ footer{
     <div class="stat"><b>18魚種</b><span>釣れやすさ予測</span></div>
     <div class="stat"><b>2010年〜</b><span>漁場の過去ログ</span></div>
   </div>
+
+  <!-- 保存の案内(2026-12-13)。コピーはアプリ内ブラウザ(Instagram・TikTok など)でブックマークできない人向け -->
+  <p class="save-hint">📌 このページをブックマーク・ホーム画面に追加しておくと、各マップへいつでもここから入れます。
+    <button type="button" id="save-copy">URLをコピー</button>
+    <span id="save-url"></span></p>
 </header>
 
 <div class="waves">
@@ -530,6 +543,20 @@ footer{
   }
   connect();
 })();
+
+/* 保存の案内の「URLをコピー」。どこで開いていても変わらない github.io のURLを渡す。
+   コピーできない時は URL を出して選択状態にする(長押しでコピー) */
+document.getElementById('save-copy').onclick = function(){
+  var btn = this, url = 'https://ikajirou1-afk.github.io/ikajirou-lab/', u = document.getElementById('save-url');
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+    .then(function(){ btn.textContent = 'コピーしました ✓'; })
+    .catch(function(){
+      u.textContent = url;
+      var r = document.createRange(); r.selectNodeContents(u);
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = '下のURLを長押しでコピー';
+    });
+};
 </script>
 
 </body>
