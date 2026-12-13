@@ -2,21 +2,37 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <title>イカジロー ラボ</title>
 <style>
-body{background:#0d1117;color:#90caf9;font-family:sans-serif;
-display:flex;align-items:center;justify-content:center;height:100vh;margin:0;flex-direction:column;gap:12px;}
+body{background:#0d1117;color:#90caf9;font-family:sans-serif;text-align:center;
+display:flex;align-items:center;justify-content:center;height:100vh;margin:0;flex-direction:column;gap:12px;padding:0 16px;}
 a{color:#4fc3f7;}
 </style>
 </head>
 <body>
 <div style="font-size:40px">🎣</div>
-<p>イカジロー ラボ へ移動中...</p>
-<p><a href="https://packet-blah-mike-surface.trycloudflare.com">移動しない場合はこちら</a></p>
+<p id="msg">イカジロー ラボ へ移動中...</p>
+<p><a href="/ikajirou-lab/">トップ画面へ</a></p>
 <script>
-var base = '/ikajirou-lab';
-var path = window.location.pathname.replace(base, '') || '/';
-window.location.replace('https://packet-blah-mike-surface.trycloudflare.com' + path + window.location.search + window.location.hash);
+(function(){
+  var rest = (location.pathname.replace(/^\/ikajirou-lab/, '') || '/') + location.search + location.hash;
+  function go(){
+    fetch('/ikajirou-lab/url.json?t=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var u = String((j && j.url) || '').replace(/\/+$/, '');
+        if (!/^https:\/\/[^\/?#]+$/.test(u)) throw new Error('url.json');
+        location.replace(u + rest);
+      })
+      .catch(function(){
+        document.getElementById('msg').textContent = '移動先を読み込めませんでした。30秒後にもう一度試します。';
+        setTimeout(go, 30000);
+      });
+  }
+  go();
+})();
 </script>
 </body>
 </html>
